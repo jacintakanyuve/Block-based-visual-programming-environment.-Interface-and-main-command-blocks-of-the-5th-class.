@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информатика, 5 класс — Среда блочного (визуального) программирования. Интерфейс и основные блоки команд (03.12.2026)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #4c1d95;
+      --primary-mid: #6d28d9;
+      --primary-light: #ede9fe;
+      --motion: #2563eb;
+      --looks: #7c3aed;
+      --sound: #c026d3;
+      --events: #d97706;
+      --control: #ea580c;
+      --sensing: #0284c7;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.56;
+      font-size: 16px;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .lesson-header {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 52%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lesson-header h1 {
+      font-size: clamp(20px, 4vw, 27px);
+      line-height: 1.28;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lesson-subtitle {
+      font-size: 14px;
+      color: #ede9fe;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #6d28d9, #2563eb);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary-mid);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tab-btn.active small {
+      color: var(--primary-mid);
+    }
+
+    .tab-btn.done {
+      border-color: #c4b5fd;
+    }
+
+    /* Stage panels */
+    .stage-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: var(--text);
+      margin: 14px 0 8px;
+    }
+
+    .card p {
+      margin-bottom: 10px;
+    }
+
+    .card ul, .card ol {
+      padding-left: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      background: #fef3c7;
+      border-left: 4px solid #d97706;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    .callout-info {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary-mid);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    /* Scratch-style Block Badges */
+    .s-block {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 3px 4px 3px 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .b-events { background: var(--events); border-top-left-radius: 18px; border-top-right-radius: 18px; }
+    .b-motion { background: var(--motion); }
+    .b-looks { background: var(--looks); }
+    .b-sound { background: var(--sound); }
+    .b-control { background: var(--control); }
+    .b-sensing { background: var(--sensing); border-radius: 999px; }
+
+    /* Mind Map */
+    .mindmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mm-node {
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .mm-node:hover, .mm-node.selected {
+      border-color: var(--primary-mid);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .mm-detail-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary-mid);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .mm-detail-box h4 {
+      color: var(--primary);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    /* Interactive SVG & Controls */
+    .svg-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-chip {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .step-chip.active {
+      background: var(--primary-mid);
+      border-color: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Practice Tasks */
+    .sort-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-item-text {
+      font-weight: 600;
+      font-size: 15px;
+      flex: 1 1 240px;
+    }
+
+    .sort-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .choice-pill {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-pill.picked {
+      background: var(--primary-mid);
+      border-color: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    /* Mini Scratch Grid Simulator */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 700px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 8px;
+      border-radius: 12px;
+      aspect-ratio: 1 / 1;
+      max-width: 310px;
+      margin: 0 auto;
+    }
+
+    .grid-cell {
+      background: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      position: relative;
+      border: 1.5px solid #cbd5e1;
+      min-height: 62px;
+    }
+
+    .grid-cell.wall {
+      background: #475569;
+      border-color: #334155;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .grid-cell.goal {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .grid-cell.active-sprite {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    .script-workspace {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 150px;
+      margin: 10px 0;
+    }
+
+    .script-line {
+      background: var(--motion);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .script-line.head {
+      background: var(--events);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .palette-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      color: #ffffff;
+      background: var(--motion);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #1e3a8a;
+    }
+
+    .palette-btn:active {
+      transform: translateY(1px);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .calc-field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .calc-field select, .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      background: #ffffff;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Quiz */
+    .quiz-question {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+    }
+
+    .quiz-question h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .option-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-mid);
+      flex-shrink: 0;
+    }
+
+    .q-explain {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .q-explain.correct {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .q-explain.wrong {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Result Certificate */
+    .result-card {
+      display: none;
+      border: 3px solid var(--primary-mid);
+      border-radius: 16px;
+      padding: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .grade-5 { background: #dcfce7; color: #15803d; border: 2px solid #22c55e; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border: 2px solid #3b82f6; }
+    .grade-3 { background: #fef3c7; color: #b45309; border: 2px solid #f59e0b; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="lesson-header">
+      <div class="meta-badges">
+        <span class="badge">Предмет: Информатика</span>
+        <span class="badge">5 класс</span>
+        <span class="badge">Дата урока: 03.12.2026</span>
+        <span class="badge">Время: 45 минут</span>
+      </div>
+      <h1>Среда блочного (визуального) программирования. Интерфейс и основные блоки команд</h1>
+      <p class="lesson-subtitle">Интерактивный урок: познакомьтесь с устройством среды Scratch, изучите цветные группы команд, запрограммируйте робота в мини-тренажёре и получите оценку.</p>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-wrapper">
+      <div class="progress-top">
+        <span id="stageLabel">Этап 1 из 4: Интерфейс среды блочного программирования</span>
+        <span id="progressPercent">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Stage Navigation -->
+    <nav class="nav-tabs" aria-label="Этапы урока">
+      <button class="tab-btn active" data-stage="1" onclick="goToStage(1)">
+        <span>1. Интерфейс среды</span>
+        <small>Сцена, спрайт, скрипт (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="2" onclick="goToStage(2)">
+        <span>2. Блоки команд</span>
+        <small>Группы и формы блоков (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="3" onclick="goToStage(3)">
+        <span>3. Практикум</span>
+        <small>Симулятор + 2 задания (15 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="4" onclick="goToStage(4)">
+        <span>4. Самоконтроль</span>
+        <small>Итоговый тест (10 мин)</small>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section class="stage-panel active" id="stage-1">
+      <div class="card">
+        <h2>1. Что такое блочное (визуальное) программирование?</h2>
+        <p><strong>Блочное (визуальное) программирование</strong> — это способ создания компьютерных программ, в котором вместо набора сложного текста с клавиатуры программы собирают из разноцветных графических блоков, как детали конструктора LEGO.</p>
+        <p>Самая популярная учебная среда такого типа — <strong>Scratch (Скретч)</strong>. В ней невозможно допустить опечатку в названии команды, а форма выступов и выемок на блоках сама подсказывает, какие команды можно соединить друг с другом.</p>
+
+        <div class="callout-info">
+          <strong>Интерактивная схема интерфейса:</strong> нажимайте на кнопки областей окна ниже, чтобы подсветить их на схеме и узнать назначение каждой части среды.
+        </div>
+
+        <div class="step-controls" id="uiButtons">
+          <button class="step-chip active" onclick="selectUiZone(0, this)">1. Палитра блоков</button>
+          <button class="step-chip" onclick="selectUiZone(1, this)">2. Область скриптов</button>
+          <button class="step-chip" onclick="selectUiZone(2, this)">3. Сцена и флажок</button>
+          <button class="step-chip" onclick="selectUiZone(3, this)">4. Область спрайтов</button>
+        </div>
+
+        <!-- Interactive SVG Interface Diagram -->
+        <div class="svg-stage" id="uiSvgContainer"></div>
+        <div class="mm-detail-box" id="uiDetailBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Главные термины урока (словарь программиста)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Термин</th>
+                <th>Понятное объяснение</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Спрайт (Sprite)</strong></td>
+                <td>Графический объект (персонаж, герой, мяч, кнопка), который умеет двигаться и выполнять команды на сцене.</td>
+              </tr>
+              <tr>
+                <td><strong>Сцена (Stage)</strong></td>
+                <td>Рабочее поле размером 480 &times; 360 шагов с координатами X и Y (центр сцены — точка <code>X = 0, Y = 0</code>), где происходит действие программы.</td>
+              </tr>
+              <tr>
+                <td><strong>Скрипт (Script)</strong></td>
+                <td>Цепочка соединённых между собой блоков команд, образующая алгоритм для конкретного спрайта или фона.</td>
+              </tr>
+              <tr>
+                <td><strong>Костюм и Фон</strong></td>
+                <td>Разные рисунки одного спрайта (костюмы нужны для создания анимации ходьбы) и сменяемые декорации сцены (фоны).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span></span>
+        <button class="btn btn-primary" onclick="goToStage(2)">Перейти к этапу 2: Основные блоки команд &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage-panel" id="stage-2">
+      <div class="card">
+        <h2>1. Цветовые группы (категории) блоков команд</h2>
+        <p>Чтобы программисту было легко искать нужные команды, все блоки разделены на группы, каждая из которых имеет свой <strong>фирменный цвет</strong>. Нажимайте на карточки ментальной карты, чтобы увидеть примеры команд:</p>
+
+        <div class="mindmap-grid" id="blockNodes">
+          <button class="mm-node selected" onclick="selectBlockNode(0, this)">
+            <span>&#9873; События (жёлтые)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectBlockNode(1, this)">
+            <span>&#10148; Движение (синие)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectBlockNode(2, this)">
+            <span>&#10024; Внешний вид (фиолетовые)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectBlockNode(3, this)">
+            <span>&#9835; Звук (малиновые)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectBlockNode(4, this)">
+            <span>&#8635; Управление (оранжевые)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectBlockNode(5, this)">
+            <span>&#9737; Сенсоры (голубые)</span>
+            <span>&#9662;</span>
+          </button>
+        </div>
+
+        <div class="mm-detail-box" id="blockDetailBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Как форма блока подсказывает его роль?</h2>
+        <p>В блочном программировании важен не только цвет, но и <strong>геометрическая форма</strong> команды:</p>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 740 205" width="740" height="205" role="img" aria-label="Формы блоков в визуальном программировании">
+            <!-- Шапка (Hat block) -->
+            <path d="M 25 45 Q 85 15 145 45 L 210 45 L 210 75 L 90 75 L 82 83 L 58 83 L 50 75 L 25 75 Z" fill="#d97706"/>
+            <text x="115" y="64" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Когда нажат флажок</text>
+            <text x="115" y="106" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="bold">1. Блок-шапка</text>
+            <text x="115" y="124" text-anchor="middle" fill="#475569" font-size="12">Всегда стоит в самом</text>
+            <text x="115" y="140" text-anchor="middle" fill="#475569" font-size="12">начале скрипта</text>
+
+            <!-- Обычный блок (Stack block) -->
+            <path d="M 265 45 L 290 45 L 298 53 L 322 53 L 330 45 L 450 45 L 450 75 L 330 75 L 322 83 L 298 83 L 290 75 L 265 75 Z" fill="#2563eb"/>
+            <text x="358" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Идти 10 шагов</text>
+            <text x="358" y="106" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="bold">2. Блок-команда</text>
+            <text x="358" y="124" text-anchor="middle" fill="#475569" font-size="12">Выполняет действие,</text>
+            <text x="358" y="140" text-anchor="middle" fill="#475569" font-size="12">стыкуется сверху и снизу</text>
+
+            <!-- C-блок (Цикл) -->
+            <path d="M 505 35 L 695 35 L 695 62 L 545 62 L 545 102 L 695 102 L 695 124 L 505 124 Z" fill="#ea580c"/>
+            <text x="600" y="53" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Повторить 4 раза</text>
+            <text x="620" y="86" text-anchor="middle" fill="#64748b" font-size="11">← сюда вставляют команды</text>
+            <text x="600" y="148" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="bold">3. С-блок (цикл / условие)</text>
+            <text x="600" y="166" text-anchor="middle" fill="#475569" font-size="12">Обхватывает другие команды</text>
+            <text x="600" y="182" text-anchor="middle" fill="#475569" font-size="12">для повторения или выбора</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Важно знать:</strong> чтобы программа запустилась, команды должны быть прикреплены под <strong>блоком-шапкой</strong> из категории «События» (например, <em>«Когда флажок нажат»</em>). Блоки, лежащие отдельно в области скриптов, сами не выполняются.
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(1)">&larr; Назад к этапу 1</button>
+        <button class="btn btn-primary" onclick="goToStage(3)">Перейти к этапу 3: Практикум и симулятор &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage-panel" id="stage-3">
+      <!-- Practice 1: Mini Block-Coding Simulator -->
+      <div class="card">
+        <h2>Тренажёр 1. Мини-среда блочного программирования «Проведи Робота к Звезде»</h2>
+        <p>Соберите скрипт из синих блоков движения, чтобы провести спрайт Робота (<strong>&#129302;</strong>) из левого нижнего угла к Звезде (<strong>&#11088;</strong>) в правом верхнем углу, обходя тёмные стены (<strong>Блок</strong>). Нажимайте на команды ниже, а затем нажмите <strong>«Запустить (Флажок)»</strong>.</p>
+
+        <div class="sim-layout">
+          <div>
+            <h3 style="margin-top: 0;">Сцена (сетка 4 &times; 4):</h3>
+            <div class="grid-board" id="gridBoard"></div>
+            <p id="simPosText" style="text-align: center; font-size: 13px; color: #475569; margin-top: 8px; font-weight: 600;"></p>
+          </div>
+
+          <div>
+            <h3 style="margin-top: 0;">Палитра блоков «Движение»:</h3>
+            <div class="palette-row">
+              <button class="palette-btn" onclick="addSimBlock('up')">Шаг вверх &uarr;</button>
+              <button class="palette-btn" onclick="addSimBlock('right')">Шаг вправо &rarr;</button>
+              <button class="palette-btn" onclick="addSimBlock('down')">Шаг вниз &darr;</button>
+              <button class="palette-btn" onclick="addSimBlock('left')">Шаг влево &larr;</button>
+            </div>
+
+            <h3>Область скриптов:</h3>
+            <div class="script-workspace" id="scriptWorkspace"></div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-success" onclick="runSimScript()">&#9873; Запустить скрипт</button>
+              <button class="btn btn-secondary" onclick="popSimBlock()">Удалить последний</button>
+              <button class="btn btn-secondary" onclick="resetSim()">Сбросить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="simFeedback"></div>
+      </div>
+
+      <!-- Practice 2: Categorizing Blocks -->
+      <div class="card">
+        <h2>Тренажёр 2. Разложи блоки по цветовым категориям</h2>
+        <p>Определите, в какой группе палитры блоков нужно искать каждую из 6 команд:</p>
+        <div id="sortContainer"></div>
+        <button class="btn btn-primary" onclick="checkSortTask()">Проверить распределение</button>
+        <div class="feedback-box" id="sortFeedback"></div>
+      </div>
+
+      <!-- Practice 3: Reading a Script -->
+      <div class="card">
+        <h2>Тренажёр 3. Читаем скрипт и предсказываем результат</h2>
+        <p>Внимательно рассмотрите скрипт, составленный для спрайта Кота, который вначале находится в центре сцены (<code>X = 0, Y = 0</code>) и смотрит направо:</p>
+
+        <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin: 10px 0;">
+          <div><span class="s-block b-events">&#9873; Когда флажок нажат</span></div>
+          <div><span class="s-block b-looks">Сказать «Привет!» 2 секунды</span></div>
+          <div><span class="s-block b-control">Повторить 4 раза:</span></div>
+          <div style="padding-left: 24px;"><span class="s-block b-motion">Идти 25 шагов</span></div>
+          <div style="padding-left: 24px;"><span class="s-block b-motion">Повернуть на 90 градусов по часовой стрелке</span></div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="scriptDist">1. Сколько всего шагов пройдёт спрайт за всё время работы цикла?</label>
+            <select id="scriptDist">
+              <option value="">-- Выберите ответ --</option>
+              <option value="25">25 шагов</option>
+              <option value="50">50 шагов</option>
+              <option value="100">100 шагов</option>
+              <option value="400">400 шагов</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="scriptShape">2. Какую геометрическую фигуру опишет спрайт на сцене?</label>
+            <select id="scriptShape">
+              <option value="">-- Выберите ответ --</option>
+              <option value="line">Прямую линию</option>
+              <option value="triangle">Треугольник</option>
+              <option value="square">Квадрат</option>
+              <option value="circle">Круг</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="scriptEnd">3. В какой точке окажется спрайт после завершения цикла?</label>
+            <select id="scriptEnd">
+              <option value="">-- Выберите ответ --</option>
+              <option value="origin">Вернётся в исходную точку (X = 0, Y = 0)</option>
+              <option value="right">В точке (X = 100, Y = 0)</option>
+              <option value="up">В точке (X = 0, Y = 100)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkScriptReadTask()">Проверить разбор скрипта</button>
+        <div class="feedback-box" id="scriptReadFeedback"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(2)">&larr; Назад к этапу 2</button>
+        <button class="btn btn-primary" onclick="goToStage(4)">Перейти к этапу 4: Итоговый тест &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage-panel" id="stage-4">
+      <div class="card">
+        <h2>Итоговый самоконтроль по теме урока</h2>
+        <p>Ответьте на 7 вопросов, чтобы проверить знания и получить итоговую школьную отметку.</p>
+
+        <div class="calc-grid" style="margin-bottom: 16px;">
+          <div class="calc-field">
+            <label for="studentName">Фамилия и имя ученика (по желанию):</label>
+            <input type="text" id="studentName" class="text-input" placeholder="Например: Морозов Илья">
+          </div>
+          <div class="calc-field">
+            <label for="studentClass">Класс:</label>
+            <input type="text" id="studentClass" class="text-input" value="5 класс">
+          </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-success" onclick="gradeQuiz()">Завершить тест и получить оценку</button>
+          <button class="btn btn-secondary" onclick="resetQuiz()">Очистить ответы</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-card" id="resultCard">
+          <h2>Результат прохождения урока</h2>
+          <p><strong>Предмет:</strong> Информатика &bull; <span id="resClass">5 класс</span></p>
+          <p><strong>Тема урока:</strong> Среда блочного (визуального) программирования. Интерфейс и основные блоки команд</p>
+          <p><strong>Дата проведения урока:</strong> 03.12.2026</p>
+          <p id="resStudentRow" style="display: none;"><strong>Ученик:</strong> <span id="resStudentName"></span></p>
+          <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+          <p><strong>Выполнение практикума:</strong> <span id="resPracticeStatus">0 из 3 тренажёров</span></p>
+          <p><strong>Результат итогового теста:</strong> <span id="resScoreText">0 из 7 (0%)</span></p>
+          <div id="resGradeBadge" class="grade-badge grade-5">Оценка: 5 (Отлично)</div>
+          <p style="font-size: 14px; color: #475569; margin-top: 8px;">Совет: сделайте скриншот этого окна и отправьте преподавателю для выставления оценки в журнал.</p>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="resetQuiz()">Пройти тест заново</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(3)">&larr; Назад к практикуму</button>
+        <span></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Stage Management
+    const stageTitles = {
+      1: "Этап 1 из 4: Интерфейс среды блочного программирования",
+      2: "Этап 2 из 4: Основные группы и формы блоков команд",
+      3: "Этап 3 из 4: Интерактивный практикум и мини-симулятор",
+      4: "Этап 4 из 4: Итоговый самоконтроль и оценка"
+    };
+
+    function goToStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stage-' + num).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const s = Number(btn.getAttribute('data-stage'));
+        btn.classList.toggle('active', s === num);
+        if (s < num) btn.classList.add('done');
+      });
+
+      document.getElementById('stageLabel').textContent = stageTitles[num];
+      document.getElementById('progressPercent').textContent = (num * 25) + '%';
+      document.getElementById('progressFill').style.width = (num * 25) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Stage 1: Interactive Interface Explorer
+    const uiZones = [
+      {
+        title: "1. Палитра блоков (слева)",
+        body: "<p>Здесь хранятся все доступные команды, рассортированные по цветным кружкам-категориям: <strong>Движение, Внешний вид, Звук, События, Управление, Сенсоры</strong>. Чтобы добавить команду в программу, её перетаскивают мышкой в центр экрана.</p>",
+        hl: [true, false, false, false]
+      },
+      {
+        title: "2. Область скриптов (в центре)",
+        body: "<p>Главное рабочее пространство программиста. Сюда перетаскивают блоки из палитры и соединяют их друг с другом в единый алгоритм — <strong>скрипт</strong>. У каждого спрайта своя область скриптов.</p>",
+        hl: [false, true, false, false]
+      },
+      {
+        title: "3. Сцена и кнопки запуска (справа сверху)",
+        body: "<p>Экран, на котором «оживает» ваша игра или мультфильм. Над сценой расположены <strong>зелёный флажок</strong> (запуск программы) и <strong>красный восьмиугольник</strong> (остановка всех скриптов).</p>",
+        hl: [false, false, true, false]
+      },
+      {
+        title: "4. Область спрайтов и фонов (справа снизу)",
+        body: "<p>Панель управления персонажами и декорациями. Здесь можно добавить нового героя из библиотеки, нарисовать его, переименовать, изменить размер, направление и координаты <code>X, Y</code>.</p>",
+        hl: [false, false, false, true]
+      }
+    ];
+
+    function selectUiZone(idx, btnEl) {
+      document.querySelectorAll('#uiButtons .step-chip').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const z = uiZones[idx];
+
+      const stroke0 = z.hl[0] ? "#d97706" : "#94a3b8";
+      const fill0 = z.hl[0] ? "#fef3c7" : "#f1f5f9";
+      const stroke1 = z.hl[1] ? "#6d28d9" : "#94a3b8";
+      const fill1 = z.hl[1] ? "#ede9fe" : "#ffffff";
+      const stroke2 = z.hl[2] ? "#15803d" : "#94a3b8";
+      const fill2 = z.hl[2] ? "#dcfce7" : "#f8fafc";
+      const stroke3 = z.hl[3] ? "#2563eb" : "#94a3b8";
+      const fill3 = z.hl[3] ? "#dbeafe" : "#f1f5f9";
+
+      document.getElementById('uiSvgContainer').innerHTML = `
+        <svg viewBox="0 0 740 270" width="740" height="270" role="img" aria-label="Схема окна среды Scratch">
+          <!-- Top Bar -->
+          <rect x="10" y="10" width="720" height="32" rx="8" fill="#4c1d95"/>
+          <text x="30" y="31" fill="#ffffff" font-size="13" font-weight="bold">Среда блочного программирования (Scratch)</text>
+          <circle cx="545" cy="26" r="8" fill="#22c55e"/>
+          <text x="560" y="30" fill="#dcfce7" font-size="11" font-weight="bold">Старт</text>
+          <circle cx="620" cy="26" r="8" fill="#ef4444"/>
+          <text x="635" y="30" fill="#fee2e2" font-size="11" font-weight="bold">Стоп</text>
+
+          <!-- Zone 1: Palette -->
+          <rect x="10" y="50" width="175" height="210" rx="10" fill="${fill0}" stroke="${stroke0}" stroke-width="${z.hl[0] ? 3.5 : 1.5}"/>
+          <text x="97" y="72" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">1. Палитра блоков</text>
+          <rect x="24" y="86" width="147" height="22" rx="5" fill="#2563eb"/>
+          <text x="34" y="101" fill="#ffffff" font-size="11">Идти 10 шагов</text>
+          <rect x="24" y="116" width="147" height="22" rx="5" fill="#7c3aed"/>
+          <text x="34" y="131" fill="#ffffff" font-size="11">Сказать «Привет!»</text>
+          <rect x="24" y="146" width="147" height="22" rx="5" fill="#d97706"/>
+          <text x="34" y="161" fill="#ffffff" font-size="11">Когда флажок нажат</text>
+          <rect x="24" y="176" width="147" height="22" rx="5" fill="#ea580c"/>
+          <text x="34" y="191" fill="#ffffff" font-size="11">Повторить 10 раз</text>
+
+          <!-- Zone 2: Script Area -->
+          <rect x="195" y="50" width="265" height="210" rx="10" fill="${fill1}" stroke="${stroke1}" stroke-width="${z.hl[1] ? 3.5 : 1.5}"/>
+          <text x="327" y="72" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">2. Область скриптов</text>
+          <rect x="230" y="96" width="185" height="24" rx="10" fill="#d97706"/>
+          <text x="242" y="112" fill="#ffffff" font-size="11" font-weight="bold">Когда флажок нажат</text>
+          <rect x="230" y="122" width="155" height="24" rx="5" fill="#2563eb"/>
+          <text x="242" y="138" fill="#ffffff" font-size="11">Идти 50 шагов</text>
+          <rect x="230" y="148" width="175" height="24" rx="5" fill="#7c3aed"/>
+          <text x="242" y="164" fill="#ffffff" font-size="11">Следующий костюм</text>
+
+          <!-- Zone 3: Stage -->
+          <rect x="470" y="50" width="260" height="122" rx="10" fill="${fill2}" stroke="${stroke2}" stroke-width="${z.hl[2] ? 3.5 : 1.5}"/>
+          <text x="600" y="72" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">3. Сцена (480 × 360)</text>
+          <circle cx="600" cy="122" r="24" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+          <text x="600" y="127" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Спрайт</text>
+
+          <!-- Zone 4: Sprites list -->
+          <rect x="470" y="180" width="260" height="80" rx="10" fill="${fill3}" stroke="${stroke3}" stroke-width="${z.hl[3] ? 3.5 : 1.5}"/>
+          <text x="600" y="202" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">4. Область спрайтов и фонов</text>
+          <rect x="490" y="214" width="65" height="34" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+          <text x="522" y="235" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">Кот</text>
+          <rect x="568" y="214" width="65" height="34" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="600" y="235" text-anchor="middle" fill="#475569" font-size="11">Мяч</text>
+          <rect x="646" y="214" width="65" height="34" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="678" y="235" text-anchor="middle" fill="#475569" font-size="11">Фон</text>
+        </svg>
+      `;
+      document.getElementById('uiDetailBox').innerHTML = "<h4>" + z.title + "</h4>" + z.body;
+    }
+
+    // Stage 2: Block Categories Mind Map
+    const blockNodesData = [
+      {
+        title: "События (жёлтые блоки-шапки)",
+        body: "<p>Запускают выполнение скрипта при наступлении определённого события:</p><p><span class='s-block b-events'>Когда флажок нажат</span> <span class='s-block b-events'>Когда клавиша пробел нажата</span> <span class='s-block b-events'>Когда спрайт нажат</span></p>"
+      },
+      {
+        title: "Движение (синие блоки)",
+        body: "<p>Управляют перемещением и поворотом спрайта по координатам сцены:</p><p><span class='s-block b-motion'>Идти 10 шагов</span> <span class='s-block b-motion'>Повернуть на 90&deg;</span> <span class='s-block b-motion'>Перейти в X: 0 Y: 0</span> <span class='s-block b-motion'>Если касается края, оттолкнуться</span></p>"
+      },
+      {
+        title: "Внешний вид (фиолетовые блоки)",
+        body: "<p>Меняют костюмы спрайта, размер, видимость, графические эффекты и выводят реплики:</p><p><span class='s-block b-looks'>Сказать «Привет!» 2 сек</span> <span class='s-block b-looks'>Следующий костюм</span> <span class='s-block b-looks'>Показаться / Спрятаться</span></p>"
+      },
+      {
+        title: "Звук (малиновые блоки)",
+        body: "<p>Позволяют воспроизводить мелодии, звуковые эффекты, менять громкость:</p><p><span class='s-block b-sound'>Играть звук «Мяу» до конца</span> <span class='s-block b-sound'>Остановить все звуки</span> <span class='s-block b-sound'>Установить громкость 100%</span></p>"
+      },
+      {
+        title: "Управление (оранжевые блоки)",
+        body: "<p>Управляют ходом выполнения алгоритма: паузы, циклы (повторения) и ветвления (выбор):</p><p><span class='s-block b-control'>Ждать 1 секунду</span> <span class='s-block b-control'>Повторить 10 раз</span> <span class='s-block b-control'>Всегда</span> <span class='s-block b-control'>Если ... то ...</span></p>"
+      },
+      {
+        title: "Сенсоры (голубые блоки-датчики)",
+        body: "<p>Помогают спрайту «чувствовать» окружающий мир: касание края, цвета, другого героя или ввод ответа пользователем:</p><p><span class='s-block b-sensing'>Касается указателя мыши?</span> <span class='s-block b-sensing'>Клавиша стрелка вверх нажата?</span> <span class='s-block b-sensing'>Спросить «Как тебя зовут?»</span></p>"
+      }
+    ];
+
+    function selectBlockNode(index, btnEl) {
+      document.querySelectorAll('#blockNodes .mm-node').forEach(b => b.classList.remove('selected'));
+      if (btnEl) btnEl.classList.add('selected');
+      const item = blockNodesData[index];
+      document.getElementById('blockDetailBox').innerHTML = "<h4>" + item.title + "</h4>" + item.body;
+    }
+
+    // Practice 1: Mini Block-Coding Simulator (4x4 Grid)
+    // Coordinates: col 0..3 (left to right), row 0..3 (top to bottom)
+    // Start: (0, 3) bottom-left; Goal: (3, 0) top-right
+    // Walls: (1, 3), (1, 2), (2, 1)
+    const simWalls = ["1,3", "1,2", "2,1"];
+    const simGoal = { col: 3, row: 0 };
+    let simSprite = { col: 0, row: 3 };
+    let simCommands = [];
+    let simRunning = false;
+    let practiceSolved = [false, false, false];
+
+    const cmdLabels = {
+      up: "Шаг вверх ↑",
+      right: "Шаг вправо →",
+      down: "Шаг вниз ↓",
+      left: "Шаг влево ←"
+    };
+
+    function renderGridBoard() {
+      const board = document.getElementById('gridBoard');
+      let html = "";
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const key = c + "," + r;
+          const isWall = simWalls.includes(key);
+          const isGoal = (c === simGoal.col && r === simGoal.row);
+          const isSprite = (c === simSprite.col && r === simSprite.row);
+          let cls = "grid-cell";
+          let content = "";
+          if (isWall) {
+            cls += " wall";
+            content = "Блок";
+          } else if (isSprite && isGoal) {
+            cls += " goal active-sprite";
+            content = "&#129302;&#11088;";
+          } else if (isSprite) {
+            cls += " active-sprite";
+            content = "&#129302;";
+          } else if (isGoal) {
+            cls += " goal";
+            content = "&#11088;";
+          }
+          html += `<div class="${cls}">${content}</div>`;
+        }
+      }
+      board.innerHTML = html;
+      document.getElementById('simPosText').textContent = `Позиция Робота: столбец ${simSprite.col + 1}, строка ${4 - simSprite.row}`;
+    }
+
+    function renderScriptWorkspace() {
+      const ws = document.getElementById('scriptWorkspace');
+      let html = `<div class="script-line head"><span>&#9873; Когда флажок нажат</span></div>`;
+      if (simCommands.length === 0) {
+        html += `<p style="color: #64748b; font-size: 13px; margin-top: 8px;">Нажимайте на синие блоки выше, чтобы добавить команды в скрипт (до 10 шагов).</p>`;
+      } else {
+        html += simCommands.map((cmd, idx) => `
+          <div class="script-line">
+            <span>${idx + 1}. ${cmdLabels[cmd]}</span>
+          </div>
+        `).join('');
+      }
+      ws.innerHTML = html;
+    }
+
+    function addSimBlock(cmd) {
+      if (simRunning) return;
+      if (simCommands.length >= 10) return;
+      simCommands.push(cmd);
+      renderScriptWorkspace();
+    }
+
+    function popSimBlock() {
+      if (simRunning) return;
+      simCommands.pop();
+      renderScriptWorkspace();
+    }
+
+    function resetSim() {
+      simRunning = false;
+      simSprite = { col: 0, row: 3 };
+      simCommands = [];
+      document.getElementById('simFeedback').className = "feedback-box";
+      renderGridBoard();
+      renderScriptWorkspace();
+    }
+
+    function runSimScript() {
+      if (simRunning) return;
+      const fb = document.getElementById('simFeedback');
+      if (simCommands.length === 0) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Сначала добавьте команды движения в область скриптов!";
+        return;
+      }
+
+      simRunning = true;
+      simSprite = { col: 0, row: 3 };
+      renderGridBoard();
+      fb.className = "feedback-box";
+
+      let step = 0;
+      const timer = setInterval(() => {
+        if (step >= simCommands.length) {
+          clearInterval(timer);
+          simRunning = false;
+          if (simSprite.col === simGoal.col && simSprite.row === simGoal.row) {
+            fb.className = "feedback-box ok";
+            fb.textContent = `Ура! Робот успешно добрался до Звезды за ${simCommands.length} шагов! Тренажёр 1 выполнен.`;
+            practiceSolved[0] = true;
+          } else {
+            fb.className = "feedback-box err";
+            fb.textContent = "Скрипт завершился, но Робот ещё не дошёл до Звезды. Добавьте шаги или измените маршрут и попробуйте снова.";
+          }
+          return;
+        }
+
+        const cmd = simCommands[step];
+        let nextCol = simSprite.col;
+        let nextRow = simSprite.row;
+        if (cmd === "up") nextRow--;
+        if (cmd === "down") nextRow++;
+        if (cmd === "left") nextCol--;
+        if (cmd === "right") nextCol++;
+
+        if (nextCol < 0 || nextCol > 3 || nextRow < 0 || nextRow > 3) {
+          clearInterval(timer);
+          simRunning = false;
+          fb.className = "feedback-box err";
+          fb.textContent = `Ошибка на шаге ${step + 1}: Робот упёрся в край сцены! Исправьте скрипт.`;
+          return;
+        }
+
+        if (simWalls.includes(nextCol + "," + nextRow)) {
+          clearInterval(timer);
+          simRunning = false;
+          fb.className = "feedback-box err";
+          fb.textContent = `Ошибка на шаге ${step + 1}: столкновение со стеной (Блок)! Обойдите препятствие.`;
+          return;
+        }
+
+        simSprite.col = nextCol;
+        simSprite.row = nextRow;
+        renderGridBoard();
+        step++;
+      }, 380);
+    }
+
+    // Practice 2: Sorting Blocks
+    const sortItemsData = [
+      { id: 0, text: "«Когда флажок нажат»", type: "events" },
+      { id: 1, text: "«Перейти в X: 0 Y: 0»", type: "motion" },
+      { id: 2, text: "«Сказать «Привет!» 2 секунды»", type: "looks" },
+      { id: 3, text: "«Повторить 10 раз»", type: "control" },
+      { id: 4, text: "«Повернуть на 15 градусов»", type: "motion" },
+      { id: 5, text: "«Сменить костюм на Костюм 2»", type: "looks" }
+    ];
+    const userSortAnswers = {};
+
+    function renderSortTask() {
+      const container = document.getElementById('sortContainer');
+      container.innerHTML = sortItemsData.map(item => `
+        <div class="sort-item">
+          <div class="sort-item-text">${item.text}</div>
+          <div class="sort-btns">
+            <button class="choice-pill" id="sort-${item.id}-events" onclick="pickSort(${item.id}, 'events')">События</button>
+            <button class="choice-pill" id="sort-${item.id}-motion" onclick="pickSort(${item.id}, 'motion')">Движение</button>
+            <button class="choice-pill" id="sort-${item.id}-looks" onclick="pickSort(${item.id}, 'looks')">Внешность</button>
+            <button class="choice-pill" id="sort-${item.id}-control" onclick="pickSort(${item.id}, 'control')">Управление</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function pickSort(id, val) {
+      userSortAnswers[id] = val;
+      ['events', 'motion', 'looks', 'control'].forEach(k => {
+        document.getElementById(`sort-${id}-${k}`).classList.toggle('picked', val === k);
+      });
+    }
+
+    function checkSortTask() {
+      const fb = document.getElementById('sortFeedback');
+      if (Object.keys(userSortAnswers).length < sortItemsData.length) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите категорию для всех 6 команд перед проверкой.";
+        return;
+      }
+      let correct = 0;
+      sortItemsData.forEach(item => {
+        if (userSortAnswers[item.id] === item.type) correct++;
+      });
+      if (correct === sortItemsData.length) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Отлично! Все 6 блоков верно распределены по категориям (6 из 6).";
+        practiceSolved[1] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = `Верно определено ${correct} из 6. Подсказка: запуск — События; шаги и повороты — Движение; реплики и костюмы — Внешность; повторения — Управление.`;
+      }
+    }
+
+    // Practice 3: Script Reading
+    function checkScriptReadTask() {
+      const dist = document.getElementById('scriptDist').value;
+      const shape = document.getElementById('scriptShape').value;
+      const end = document.getElementById('scriptEnd').value;
+      const fb = document.getElementById('scriptReadFeedback');
+
+      if (!dist || !shape || !end) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите ответы во всех трёх пунктах.";
+        return;
+      }
+
+      if (dist === "100" && shape === "square" && end === "origin") {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Верно! 4 раза по 25 шагов = 100 шагов; 4 прямых угла по 90° образуют замкнутый квадрат, поэтому спрайт вернётся точно в точку (0, 0).";
+        practiceSolved[2] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть неточность. В цикле 4 повторения: 4 × 25 = 100 шагов. После 4 поворотов на 90° (4 × 90° = 360°) получается квадрат, и спрайт возвращается в (0, 0).";
+      }
+    }
+
+    // Quiz Data (7 questions, 5th grade)
+    const quizData = [
+      {
+        type: "single",
+        q: "1. Как в среде блочного программирования Scratch называется персонаж или графический объект, которым управляет программа?",
+        options: [
+          "Фон",
+          "Спрайт",
+          "Палитра",
+          "Курсор"
+        ],
+        answer: 1,
+        explain: "Спрайт — это герой или любой программируемый графический объект на сцене."
+      },
+      {
+        type: "single",
+        q: "2. Как называется цепочка соединённых между собой блоков команд для одного спрайта?",
+        options: [
+          "Костюм",
+          "Скрипт",
+          "Сцена",
+          "Сенсор"
+        ],
+        answer: 1,
+        explain: "Скрипт — это программа (алгоритм), собранная из соединённых блоков команд."
+      },
+      {
+        type: "single",
+        q: "3. В какой цветовой категории находятся блоки-шапки, с которых начинается запуск скрипта (например, «Когда флажок нажат»)?",
+        options: [
+          "Движение (синие)",
+          "События (жёлтые)",
+          "Звук (малиновые)",
+          "Внешний вид (фиолетовые)"
+        ],
+        answer: 1,
+        explain: "Все блоки-шапки запуска программ находятся в жёлтой категории «События»."
+      },
+      {
+        type: "multi",
+        q: "4. Выберите ДВЕ команды, которые относятся к фиолетовой категории «Внешний вид»:",
+        options: [
+          "Сказать «Привет!» 2 секунды",
+          "Идти 30 шагов",
+          "Следующий костюм",
+          "Ждать 1 секунду"
+        ],
+        answers: [0, 2],
+        explain: "Реплики и переключение костюмов изменяют внешний вид спрайта и находятся в фиолетовой группе."
+      },
+      {
+        type: "single",
+        q: "5. Какая кнопка над сценой используется для запуска всех скриптов, начинающихся с блока «Когда флажок нажат»?",
+        options: [
+          "Красный восьмиугольник",
+          "Зелёный флажок",
+          "Синий треугольник",
+          "Кнопка «Костюмы»"
+        ],
+        answer: 1,
+        explain: "Зелёный флажок запускает выполнение программы, а красный восьмиугольник останавливает её."
+      },
+      {
+        type: "number",
+        q: "6. Спрайт выполнил цикл: «Повторить 5 раз [Идти 15 шагов]». Сколько всего шагов прошёл спрайт? (Введите только число)",
+        validAnswers: ["75"],
+        explain: "Команда «Идти 15 шагов» выполнилась 5 раз подряд: 5 × 15 = 75 шагов."
+      },
+      {
+        type: "single",
+        q: "7. Где на сцене среды Scratch находится точка с координатами X = 0, Y = 0?",
+        options: [
+          "В верхнем левом углу сцены",
+          "В нижнем правом углу сцены",
+          "Ровно в центре сцены",
+          "За пределами сцены"
+        ],
+        answer: 2,
+        explain: "Начало координат (0, 0) в среде Scratch расположено ровно в центре сцены."
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizData.map((item, idx) => {
+        let inputsHtml = "";
+        if (item.type === "single") {
+          inputsHtml = item.options.map((opt, oIdx) => `
+            <label class="option-label">
+              <input type="radio" name="q_${idx}" value="${oIdx}">
+              <span>${opt}</span>
+            </label>
+          `).join('');
+        } else if (item.type === "multi") {
+          inputsHtml = item.options.map((opt, oIdx) => `
+            <label class="option-label">
+              <input type="checkbox" name="q_${idx}" value="${oIdx}">
+              <span>${opt}</span>
+            </label>
+          `).join('');
+        } else if (item.type === "number") {
+          inputsHtml = `<input type="text" id="q_num_${idx}" class="text-input" placeholder="Введите число (например: 75)">`;
+        }
+        return `
+          <div class="quiz-question" id="q_block_${idx}">
+            <h4>${item.q}</h4>
+            ${inputsHtml}
+            <div class="q-explain" id="q_exp_${idx}"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+
+      quizData.forEach((item, idx) => {
+        const expEl = document.getElementById(`q_exp_${idx}`);
+        let isCorrect = false;
+
+        if (item.type === "single") {
+          const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+          if (checked && Number(checked.value) === item.answer) {
+            isCorrect = true;
+          }
+        } else if (item.type === "multi") {
+          const checkedNodes = Array.from(document.querySelectorAll(`input[name="q_${idx}"]:checked`));
+          const vals = checkedNodes.map(n => Number(n.value)).sort((a, b) => a - b);
+          const expected = [...item.answers].sort((a, b) => a - b);
+          if (vals.length === expected.length && vals.every((v, i) => v === expected[i])) {
+            isCorrect = true;
+          }
+        } else if (item.type === "number") {
+          const raw = (document.getElementById(`q_num_${idx}`).value || "").trim().toLowerCase();
+          if (item.validAnswers.includes(raw)) {
+            isCorrect = true;
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          expEl.className = "q-explain correct";
+          expEl.innerHTML = "<strong>Верно!</strong> " + item.explain;
+        } else {
+          expEl.className = "q-explain wrong";
+          expEl.innerHTML = "<strong>Ошибка.</strong> " + item.explain;
+        }
+      });
+
+      const total = quizData.length;
+      const pct = Math.round((score / total) * 100);
+      let gradeText = "";
+      let gradeClass = "";
+
+      if (pct >= 85) {
+        gradeText = "Оценка: 5 (Отлично)";
+        gradeClass = "grade-5";
+      } else if (pct >= 70) {
+        gradeText = "Оценка: 4 (Хорошо)";
+        gradeClass = "grade-4";
+      } else if (pct >= 50) {
+        gradeText = "Оценка: 3 (Удовлетворительно)";
+        gradeClass = "grade-3";
+      } else {
+        gradeText = "Оценка: 2 (Нужно повторить материал)";
+        gradeClass = "grade-2";
+      }
+
+      const sName = document.getElementById('studentName').value.trim();
+      const sClass = document.getElementById('studentClass').value.trim() || "5 класс";
+      const practiceCount = practiceSolved.filter(Boolean).length;
+
+      document.getElementById('resClass').textContent = sClass;
+      if (sName) {
+        document.getElementById('resStudentName').textContent = sName;
+        document.getElementById('resStudentRow').style.display = "block";
+      } else {
+        document.getElementById('resStudentRow').style.display = "none";
+      }
+
+      document.getElementById('resPracticeStatus').textContent = `${practiceCount} из 3 тренажёров выполнено`;
+      document.getElementById('resScoreText').textContent = `${score} из ${total} баллов (${pct}%)`;
+
+      const badge = document.getElementById('resGradeBadge');
+      badge.textContent = gradeText;
+      badge.className = "grade-badge " + gradeClass;
+
+      const resCard = document.getElementById('resultCard');
+      resCard.classList.add('visible');
+      resCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      document.getElementById('resultCard').classList.remove('visible');
+    }
+
+    // Initialize interactive blocks on load
+    selectUiZone(0, document.querySelector('#uiButtons .step-chip'));
+    selectBlockNode(0, document.querySelector('#blockNodes .mm-node'));
+    renderGridBoard();
+    renderScriptWorkspace();
+    renderSortTask();
+    renderQuiz();
+  </script>
+</body>
+</html>
